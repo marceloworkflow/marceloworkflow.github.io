@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { cfg } from '../lib/util';
+---
+<Base titulo="Privacidade">
+  <div class="wrap prosa">
+    <h1>Privacidade</h1>
+    <p>Este site é uma vitrine de imóveis de {cfg.nome_completo}, {cfg.creci}. Ele não tem cadastro, formulário nem cookies de rastreamento, e não guarda dados pessoais de quem o visita.</p>
+    <h2>Contato pelo WhatsApp</h2>
+    <p>Os botões de contato abrem uma conversa no WhatsApp. O que você enviar por lá é usado só para o atendimento sobre imóveis e segue as regras de privacidade do próprio WhatsApp.</p>
+    <h2>Hospedagem e fontes</h2>
+    <p>O site é hospedado no GitHub Pages e usa fontes do Google Fonts. Esses serviços podem registrar dados técnicos de acesso, como o endereço IP, conforme as políticas deles.</p>
+    <h2>Dúvidas</h2>
+    <p>Escreva para <a href={`mailto:${cfg.email}`}>{cfg.email}</a>.</p>
+  </div>
+</Base>

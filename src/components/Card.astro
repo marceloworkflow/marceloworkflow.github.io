@@ -1,0 +1,35 @@
+---
+import type { Imovel } from '../content.config';
+import { url, fotoP, foto, precoTexto, selo, local, resumo, rotulo, opcoes } from '../lib/util';
+interface Props { im: Imovel; eager?: boolean }
+const { im, eager = false } = Astro.props;
+const capa = im.fotos[0];
+const indisponivel = im.status === 'vendido';
+const texto = [im.titulo, im.bairro, im.cidade, im.codigo, rotulo(opcoes.tipos, im.tipo), ...im.caracteristicas]
+  .join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+---
+<article
+  class:list={['card', { 'card-off': indisponivel }]}
+  data-finalidade={im.finalidade}
+  data-tipo={im.tipo}
+  data-bairro={im.bairro}
+  data-quartos={im.quartos ?? 0}
+  data-preco={im.preco ?? ''}
+  data-destaque={im.destaque ? 1 : 0}
+  data-criado={im.criado_em}
+  data-status={im.status}
+  data-texto={texto}
+>
+  <a class="card-foto" href={url(`/imoveis/${im.slug}/`)} tabindex="-1" aria-hidden="true">
+    {capa
+      ? <img src={fotoP(im, capa)} srcset={`${fotoP(im, capa)} 600w, ${foto(im, capa)} 1600w`} sizes="(max-width: 700px) 100vw, 400px" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width="600" height="400" />
+      : <div class="sem-foto">Sem foto</div>}
+    <span class="selo">{im.status === 'vendido' ? (im.finalidade === 'aluguel' ? 'Alugado' : 'Vendido') : im.status === 'reservado' ? 'Reservado' : selo(im.finalidade)}</span>
+  </a>
+  <div class="card-corpo">
+    <p class="card-local">{local(im)}</p>
+    <h3 class="card-titulo"><a href={url(`/imoveis/${im.slug}/`)}>{im.titulo}</a></h3>
+    {resumo(im).length > 0 && <p class="card-dados">{resumo(im).join(' · ')}</p>}
+    <p class="card-preco">{precoTexto(im)}</p>
+  </div>
+</article>

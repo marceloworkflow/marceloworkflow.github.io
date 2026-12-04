@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/util';
+---
+<Base titulo="Página não encontrada">
+  <div class="wrap prosa">
+    <h1>Esta página não existe mais</h1>
+    <p>O imóvel pode ter sido negociado ou o link mudou.</p>
+    <a class="btn btn-escuro" href={url('/imoveis/')}>Ver imóveis disponíveis</a>
+  </div>
+</Base>

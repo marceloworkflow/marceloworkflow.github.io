@@ -1,0 +1,97 @@
+---
+import '../styles/global.css';
+import { cfg, url, whatsapp, telefoneBonito } from '../lib/util';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string; // caminho interno (ex.: /fotos/x/1.webp)
+  canonical?: string;
+}
+const { titulo, descricao, imagem } = Astro.props;
+const marca = `${cfg.nome_completo} · Corretor de Imóveis`;
+const tituloFinal = titulo ? `${titulo} | ${cfg.nome_completo}` : marca;
+const desc = descricao ?? `Imóveis à venda e para alugar em ${cfg.cidade}. Fale direto com ${cfg.nome} pelo WhatsApp.`;
+const site = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(Astro.url.pathname, site).toString();
+const og = new URL(url(imagem ?? '/og/site.jpg'), site).toString();
+const ano = new Date().getFullYear();
+const inicial = cfg.nome.trim().charAt(0).toUpperCase();
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1d2b26" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={marca} />
+    <meta property="og:title" content={titulo ?? marca} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="wrap topo-in">
+        <a class="logo" href={url('/')} aria-label={`${cfg.nome_completo}, página inicial`}>
+          <span class="logo-marca">{inicial}</span>
+          <span class="logo-txt"><strong>{cfg.nome_completo}</strong><small>Corretor de imóveis</small></span>
+        </a>
+        <nav class="menu" aria-label="Principal">
+          <a href={url('/imoveis/')}>Imóveis</a>
+          <a href={url('/#regiao')}>A região</a>
+          <a href={url('/#sobre')}>Sobre</a>
+        </nav>
+        <a class="btn btn-zap btn-sm" href={whatsapp()} target="_blank" rel="noopener">Conversar</a>
+      </div>
+    </header>
+
+    <main id="conteudo"><slot /></main>
+
+    <footer class="rodape">
+      <div class="wrap rodape-grid">
+        <div>
+          <a class="logo logo-claro" href={url('/')}>
+            <span class="logo-marca">{inicial}</span>
+            <span class="logo-txt"><strong>{cfg.nome_completo}</strong><small>Corretor de imóveis</small></span>
+          </a>
+          <p class="muted">{cfg.creci}</p>
+        </div>
+        <div>
+          <h2 class="eyebrow">Fale comigo</h2>
+          <p><a href={whatsapp()} target="_blank" rel="noopener">WhatsApp {telefoneBonito()}</a></p>
+          <p><a href={`mailto:${cfg.email}`}>{cfg.email}</a></p>
+        </div>
+        <div>
+          <h2 class="eyebrow">Acompanhe</h2>
+          {cfg.instagram && <p><a href={cfg.instagram} target="_blank" rel="noopener">Instagram</a></p>}
+          {cfg.facebook && <p><a href={cfg.facebook} target="_blank" rel="noopener">Facebook</a></p>}
+          <p><a href={url('/imoveis/')}>Todos os imóveis</a></p>
+        </div>
+      </div>
+      <div class="wrap rodape-fim">
+        <span>© {ano} {cfg.nome_completo}. {cfg.cidade}, {cfg.uf}.</span>
+        <span><a href={url('/privacidade/')}>Privacidade</a> · <a href={url('/admin/')} rel="nofollow">Área do corretor</a></span>
+      </div>
+    </footer>
+
+    <a class="zap-flutuante" href={whatsapp()} target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.3c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.6 5.6 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.6-.4Z"/></svg>
+    </a>
+  </body>
+</html>

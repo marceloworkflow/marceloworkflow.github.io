@@ -1,0 +1,183 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import type { Imovel } from '../../content.config';
+import { cfg, opcoes, url, foto, fotoP, precoTexto, dinheiro, m2, rotulo, selo, local, whatsapp, imoveisPublicos } from '../../lib/util';
+
+export async function getStaticPaths() {
+  const todos = await imoveisPublicos();
+  return todos.map((im) => ({ params: { slug: im.slug }, props: { im, todos } }));
+}
+const { im, todos } = Astro.props as { im: Imovel; todos: Imovel[] };
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const link = new URL(url(`/imoveis/${im.slug}/`), site).toString();
+const ref = im.codigo ? ` (cód. ${im.codigo})` : '';
+const msg = `Olá, ${cfg.nome}! Tenho interesse no imóvel ${im.titulo}${ref}: ${link}`;
+const vendido = im.status === 'vendido';
+const etiquetaStatus = vendido ? (im.finalidade === 'aluguel' ? 'Alugado' : 'Vendido') : im.status === 'reservado' ? 'Reservado' : selo(im.finalidade);
+
+const ficha = [
+  ['Quartos', im.quartos], ['Suítes', im.suites], ['Banheiros', im.banheiros], ['Vagas', im.vagas],
+  ['Área construída', im.area_construida != null ? m2(im.area_construida) : null],
+  ['Terreno', im.area_terreno != null ? m2(im.area_terreno) : null],
+].filter(([, v]) => v != null && v !== 0) as [string, string | number][];
+
+const fotos = im.fotos;
+const mostradas = fotos.slice(0, 5);
+const classeGaleria = fotos.length >= 5 ? '' : `g${fotos.length}`;
+
+function videoEmbed(u: string) {
+  const m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
+}
+const embed = im.video_url ? videoEmbed(im.video_url) : null;
+
+const descricaoMeta = [precoTexto(im), local(im), im.descricao.slice(0, 140)].filter(Boolean).join(' · ');
+const parecidos = todos
+  .filter((o) => o.slug !== im.slug && o.status !== 'vendido' && (o.tipo === im.tipo || o.bairro === im.bairro))
+  .slice(0, 3);
+---
+<Base titulo={im.titulo} descricao={descricaoMeta} imagem={fotos[0] ? `/og/${im.id}.jpg` : undefined}>
+  <div class="wrap">
+    <a class="voltar" href={url('/imoveis/')}>← Voltar aos imóveis</a>
+
+    {fotos.length > 0 && (
+      <>
+        <div class:list={['galeria', classeGaleria]} id="galeria">
+          {mostradas.map((f, i) => (
+            <button type="button" data-i={i} aria-label={`Ampliar foto ${i + 1} de ${fotos.length}`}>
+              <img src={i === 0 ? foto(im, f) : fotoP(im, f)} alt={`${im.titulo}, foto ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+              {i === mostradas.length - 1 && fotos.length > 5 && <span class="mais">+{fotos.length - 5} fotos</span>}
+            </button>
+          ))}
+          {fotos.slice(5).map((f, j) => (
+            <button type="button" data-i={j + 5} class="so-celular" aria-label={`Ampliar foto ${j + 6}`} hidden>
+              <img src={fotoP(im, f)} alt={`${im.titulo}, foto ${j + 6}`} loading="lazy" />
+            </button>
+          ))}
+        </div>
+        <p class="contador-fotos">{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'} · deslize para ver</p>
+      </>
+    )}
+
+    <div class="detalhe">
+      <div>
+        <div class="etiquetas">
+          <span class="etiqueta etiqueta-forte">{etiquetaStatus}</span>
+          <span class="etiqueta">{rotulo(opcoes.tipos, im.tipo)}</span>
+          {im.codigo && <span class="etiqueta">Cód. {im.codigo}</span>}
+        </div>
+        <h1>{im.titulo}</h1>
+        <p class="muted">{local(im)}{cfg.uf ? `, ${cfg.uf}` : ''}</p>
+
+        {ficha.length > 0 && (
+          <ul class="ficha">
+            {ficha.map(([k, v]) => <li><span>{k}</span><strong>{v}</strong></li>)}
+          </ul>
+        )}
+
+        {im.descricao && (
+          <section>
+            <h2>Sobre este imóvel</h2>
+            <p class="texto">{im.descricao}</p>
+          </section>
+        )}
+
+        {im.caracteristicas.length > 0 && (
+          <section>
+            <h2>Destaques</h2>
+            <ul class="chips">{im.caracteristicas.map((c) => <li>{c}</li>)}</ul>
+          </section>
+        )}
+
+        {embed && <iframe class="video" src={embed} title="Vídeo do imóvel" loading="lazy" allowfullscreen></iframe>}
+        {im.video_url && !embed && <p><a class="link-seta" href={im.video_url} target="_blank" rel="noopener">Ver vídeo do imóvel →</a></p>}
+      </div>
+
+      <aside class="lateral">
+        <p class="eyebrow">{vendido ? etiquetaStatus : selo(im.finalidade)}</p>
+        <p class="preco">{precoTexto(im)}</p>
+        {(im.condominio || im.iptu) && (
+          <ul class="custos">
+            {im.condominio ? <li><span>Condomínio</span><span>{dinheiro(im.condominio)} /mês</span></li> : null}
+            {im.iptu ? <li><span>IPTU</span><span>{dinheiro(im.iptu)} /ano</span></li> : null}
+          </ul>
+        )}
+        {vendido
+          ? <a class="btn btn-zap" href={whatsapp(`Olá, ${cfg.nome}! Vi que o imóvel ${im.titulo}${ref} já foi negociado. Tem algum parecido?`)} target="_blank" rel="noopener">Quero um parecido</a>
+          : <a class="btn btn-zap" href={whatsapp(msg)} target="_blank" rel="noopener">Falar sobre este imóvel</a>}
+        <button class="btn btn-linha" type="button" id="compartilhar" data-url={link} data-titulo={im.titulo}>Compartilhar</button>
+        <p class="aviso">{cfg.nome_completo} · {cfg.creci}<br />Valores e disponibilidade sujeitos a confirmação.</p>
+      </aside>
+    </div>
+
+    {parecidos.length > 0 && (
+      <section style="padding-bottom:4rem">
+        <h2>Você também pode gostar</h2>
+        <div class="grade">{parecidos.map((p) => <Card im={p} />)}</div>
+      </section>
+    )}
+  </div>
+
+  {fotos.length > 0 && (
+    <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Fotos do imóvel">
+      <span class="lb-cont" id="lb-cont"></span>
+      <button class="lb-btn lb-fechar" id="lb-fechar" aria-label="Fechar">✕</button>
+      <button class="lb-btn lb-ant" id="lb-ant" aria-label="Foto anterior">‹</button>
+      <button class="lb-btn lb-prox" id="lb-prox" aria-label="Próxima foto">›</button>
+      <div class="lb-trilho" id="lb-trilho">
+        {fotos.map((f, i) => <figure><img data-src={foto(im, f)} alt={`Foto ${i + 1}`} /></figure>)}
+      </div>
+    </div>
+  )}
+
+  <script>
+    // no celular, todas as fotos entram no carrossel
+    if (matchMedia('(max-width: 760px)').matches) document.querySelectorAll<HTMLElement>('.so-celular').forEach((b) => (b.hidden = false));
+
+    const lb = document.getElementById('lb');
+    if (lb) {
+      const trilho = document.getElementById('lb-trilho')!;
+      const cont = document.getElementById('lb-cont')!;
+      const figs = [...trilho.children] as HTMLElement[];
+      const total = figs.length;
+      const carregar = (i: number) => {
+        for (const j of [i - 1, i, i + 1]) {
+          const img = figs[j]?.querySelector('img');
+          if (img && !img.src) img.src = img.dataset.src!;
+        }
+      };
+      const atual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
+      const ir = (i: number, suave = true) => {
+        i = Math.max(0, Math.min(total - 1, i));
+        carregar(i);
+        trilho.scrollTo({ left: i * trilho.clientWidth, behavior: suave ? 'smooth' : 'auto' });
+        cont.textContent = `${i + 1} / ${total}`;
+      };
+      trilho.addEventListener('scroll', () => { const i = atual(); carregar(i); cont.textContent = `${i + 1} / ${total}`; }, { passive: true });
+      const abrir = (i: number) => { lb.classList.add('aberto'); document.body.style.overflow = 'hidden'; ir(i, false); history.pushState({ lb: 1 }, ''); };
+      const fechar = () => { lb.classList.remove('aberto'); document.body.style.overflow = ''; };
+      document.querySelectorAll<HTMLButtonElement>('#galeria button').forEach((b) => b.addEventListener('click', () => abrir(Number(b.dataset.i))));
+      document.getElementById('lb-fechar')!.addEventListener('click', () => history.back());
+      document.getElementById('lb-ant')!.addEventListener('click', () => ir(atual() - 1));
+      document.getElementById('lb-prox')!.addEventListener('click', () => ir(atual() + 1));
+      addEventListener('popstate', fechar); // botão "voltar" do celular fecha as fotos
+      addEventListener('keydown', (e) => {
+        if (!lb.classList.contains('aberto')) return;
+        if (e.key === 'Escape') history.back();
+        if (e.key === 'ArrowRight') ir(atual() + 1);
+        if (e.key === 'ArrowLeft') ir(atual() - 1);
+      });
+    }
+
+    const comp = document.getElementById('compartilhar') as HTMLButtonElement;
+    comp.addEventListener('click', async () => {
+      const dados = { title: comp.dataset.titulo, url: comp.dataset.url };
+      if (navigator.share) { try { await navigator.share(dados); } catch {} return; }
+      await navigator.clipboard.writeText(dados.url!);
+      comp.textContent = 'Link copiado ✓';
+      setTimeout(() => (comp.textContent = 'Compartilhar'), 2000);
+    });
+  </script>
+</Base>

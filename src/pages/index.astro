@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { cfg, opcoes, url, whatsapp, imoveisPublicos } from '../lib/util';
+
+const todos = await imoveisPublicos();
+const ativos = todos.filter((i) => i.status !== 'vendido');
+let destaques = ativos.filter((i) => i.destaque);
+if (destaques.length < 3) destaques = [...destaques, ...ativos.filter((i) => !i.destaque)];
+destaques = destaques.slice(0, 6);
+const bairros = [...new Set(todos.map((i) => i.bairro).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const tiposUsados = opcoes.tipos.filter((t) => todos.some((i) => i.tipo === t.id));
+const finalidadesUsadas = opcoes.finalidades.filter((f) => todos.some((i) => i.finalidade === f.id));
+---
+<Base>
+  <section class="hero">
+    <img src={url(cfg.hero_foto || '/img/hero.webp')} alt="" fetchpriority="high" width="1920" height="1080" />
+    <div class="wrap hero-in">
+      <p class="eyebrow">{cfg.cidade}, {cfg.uf} · Corretor de imóveis</p>
+      <h1>{cfg.hero_titulo} <em>{cfg.hero_destaque}</em></h1>
+      <p>{cfg.hero_subtitulo}</p>
+      <a class="btn btn-claro" href={url('/imoveis/')}>Ver imóveis disponíveis</a>
+    </div>
+  </section>
+
+  <div class="wrap busca">
+    <form action={url('/imoveis/')} method="get" aria-label="Busca rápida de imóveis">
+      <label class="campo">Quero
+        <select name="finalidade">
+          <option value="">Todas</option>
+          {finalidadesUsadas.map((f) => <option value={f.id}>{f.rotulo}</option>)}
+        </select>
+      </label>
+      <label class="campo">Tipo
+        <select name="tipo">
+          <option value="">Todos os tipos</option>
+          {tiposUsados.map((t) => <option value={t.id}>{t.rotulo}</option>)}
+        </select>
+      </label>
+      <label class="campo">Bairro ou região
+        <select name="bairro">
+          <option value="">Todos</option>
+          {bairros.map((b) => <option value={b}>{b}</option>)}
+        </select>
+      </label>
+      <button class="btn btn-escuro" type="submit">Buscar</button>
+    </form>
+  </div>
+
+  <section class="secao">
+    <div class="wrap">
+      <div class="secao-cab">
+        <div>
+          <p class="eyebrow">Selecionados</p>
+          <h2>Imóveis em <em>destaque</em></h2>
+        </div>
+        <a class="link-seta" href={url('/imoveis/')}>Ver todos ({todos.length}) →</a>
+      </div>
+      {destaques.length
+        ? <div class="grade">{destaques.map((im, i) => <Card im={im} eager={i < 3} />)}</div>
+        : <p class="vazio">Em breve, novos imóveis por aqui. <a href={whatsapp()}>Me conte o que você procura.</a></p>}
+    </div>
+  </section>
+
+  <section class="secao faixa" id="regiao">
+    <div class="wrap duo">
+      <div>
+        <p class="eyebrow">{cfg.cidade}</p>
+        <h2>{cfg.regiao_titulo}</h2>
+        <p class="muted">{cfg.regiao_texto}</p>
+        <a class="btn btn-claro" href={url('/imoveis/')}>Explorar imóveis</a>
+      </div>
+      <img src={url(cfg.regiao_foto || '/img/regiao.webp')} alt="" loading="lazy" width="1200" height="900" />
+    </div>
+  </section>
+
+  <section class="secao" id="sobre">
+    <div class="wrap duo">
+      {cfg.foto
+        ? <img class="sobre-foto" src={url(cfg.foto)} alt={`Foto de ${cfg.nome_completo}`} loading="lazy" width="800" height="1000" />
+        : <div class="sobre-avatar" aria-hidden="true">{cfg.nome.charAt(0)}</div>}
+      <div>
+        <p class="eyebrow">Prazer, {cfg.nome}</p>
+        <h2>{cfg.sobre_titulo}</h2>
+        <p>{cfg.sobre_texto}</p>
+        <ul class="pilares">
+          <li><strong>Conheço a região</strong>Indico bairros, condomínios e valores com base no que você precisa.</li>
+          <li><strong>Do primeiro contato às chaves</strong>Visitas, proposta, documentação e financiamento com acompanhamento.</li>
+          <li><strong>Resposta rápida</strong>Atendimento direto pelo WhatsApp, sem intermediários.</li>
+        </ul>
+        <p class="muted">{cfg.creci}</p>
+        <a class="btn btn-zap" href={whatsapp()} target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao faixa cta">
+    <div class="wrap">
+      <p class="eyebrow">Não achou o que procura?</p>
+      <h2>Me conte como é o seu <em>imóvel ideal.</em></h2>
+      <p class="muted">Nem todo imóvel chega ao site. Diga o que você precisa e eu procuro para você.</p>
+      <a class="btn btn-zap" href={whatsapp()} target="_blank" rel="noopener">Falar com {cfg.nome}</a>
+    </div>
+  </section>
+</Base>

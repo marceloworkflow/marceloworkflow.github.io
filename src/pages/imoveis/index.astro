@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { cfg, opcoes, imoveisPublicos, whatsapp } from '../../lib/util';
+
+const todos = await imoveisPublicos();
+const bairros = [...new Set(todos.map((i) => i.bairro).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const tiposUsados = opcoes.tipos.filter((t) => todos.some((i) => i.tipo === t.id));
+const finalidadesUsadas = opcoes.finalidades.filter((f) => todos.some((i) => i.finalidade === f.id));
+---
+<Base titulo="Imóveis" descricao={`Casas, apartamentos e terrenos em ${cfg.cidade}. Filtre por tipo, bairro e valor e fale direto com ${cfg.nome}.`}>
+  <div class="wrap">
+    <header class="pagina-cab">
+      <p class="eyebrow">{cfg.cidade}, {cfg.uf}</p>
+      <h1>Encontre seu <em>imóvel</em></h1>
+    </header>
+
+    <form class="filtros" id="filtros" role="search">
+      <label class="campo campo-busca">Busca
+        <input type="search" name="q" placeholder="Bairro, código, piscina…" autocomplete="off" />
+      </label>
+      <label class="campo">Finalidade
+        <select name="finalidade"><option value="">Todas</option>{finalidadesUsadas.map((f) => <option value={f.id}>{f.rotulo}</option>)}</select>
+      </label>
+      <label class="campo">Tipo
+        <select name="tipo"><option value="">Todos</option>{tiposUsados.map((t) => <option value={t.id}>{t.rotulo}</option>)}</select>
+      </label>
+      <label class="campo">Bairro
+        <select name="bairro"><option value="">Todos</option>{bairros.map((b) => <option value={b}>{b}</option>)}</select>
+      </label>
+      <label class="campo">Quartos
+        <select name="quartos"><option value="">Qualquer</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
+      </label>
+      <label class="campo">Ordenar
+        <select name="ordem"><option value="">Destaques</option><option value="menor">Menor valor</option><option value="maior">Maior valor</option><option value="novos">Mais recentes</option></select>
+      </label>
+      <label class="campo">Valor máximo
+        <input type="text" name="max" inputmode="numeric" placeholder="R$" />
+      </label>
+    </form>
+
+    <div class="lista-info">
+      <span id="contador" aria-live="polite">{todos.length} imóveis</span>
+      <button type="button" id="limpar">Limpar filtros</button>
+    </div>
+
+    <div class="grade" id="grade">
+      {todos.map((im) => <Card im={im} />)}
+    </div>
+    <div class="vazio" id="vazio" hidden>
+      <p>Nenhum imóvel com esses filtros por enquanto.</p>
+      <a class="btn btn-zap" href={whatsapp()} target="_blank" rel="noopener">Me diga o que procura</a>
+    </div>
+    <div style="height:4rem"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('filtros') as HTMLFormElement;
+    const grade = document.getElementById('grade')!;
+    const cards = [...grade.querySelectorAll<HTMLElement>('.card')];
+    const original = [...cards];
+    const contador = document.getElementById('contador')!;
+    const vazio = document.getElementById('vazio')!;
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const soDigitos = (s: string) => Number(s.replace(/\D/g, '')) || 0;
+
+    // valores iniciais vindos da URL (?tipo=casa&bairro=Centro)
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) {
+      const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+      if (!el) continue;
+      if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === v)) continue;
+      el.value = v;
+    }
+
+    function aplicar() {
+      const f = new FormData(form);
+      const q = norm(String(f.get('q') || '')).trim();
+      const fin = String(f.get('finalidade') || '');
+      const tipo = String(f.get('tipo') || '');
+      const bairro = String(f.get('bairro') || '');
+      const quartos = Number(f.get('quartos') || 0);
+      const max = soDigitos(String(f.get('max') || ''));
+      const ordem = String(f.get('ordem') || '');
+
+      let n = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const preco = d.preco ? Number(d.preco) : null;
+        const ok =
+          (!q || q.split(/\s+/).every((p) => d.texto!.includes(p))) &&
+          (!fin || d.finalidade === fin) &&
+          (!tipo || d.tipo === tipo) &&
+          (!bairro || d.bairro === bairro) &&
+          (!quartos || Number(d.quartos) >= quartos) &&
+          (!max || (preco != null && preco <= max));
+        c.hidden = !ok;
+        if (ok) n++;
+      }
+
+      const lista = ordem ? [...cards].sort((a, b) => {
+        if (ordem === 'novos') return b.dataset.criado!.localeCompare(a.dataset.criado!);
+        const pa = a.dataset.preco ? Number(a.dataset.preco) : null;
+        const pb = b.dataset.preco ? Number(b.dataset.preco) : null;
+        if (pa == null) return 1; if (pb == null) return -1; // "sob consulta" vai para o fim
+        return ordem === 'menor' ? pa - pb : pb - pa;
+      }) : original;
+      lista.forEach((c) => grade.appendChild(c));
+
+      contador.textContent = n === 1 ? '1 imóvel encontrado' : `${n} imóveis encontrados`;
+      vazio.hidden = n > 0;
+
+      const p = new URLSearchParams();
+      for (const [k, v] of f) if (String(v).trim()) p.set(k, String(v).trim());
+      history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    }
+
+    form.addEventListener('input', aplicar);
+    form.addEventListener('submit', (e) => { e.preventDefault(); aplicar(); });
+    document.getElementById('limpar')!.addEventListener('click', () => { form.reset(); aplicar(); });
+    aplicar();
+  </script>
+</Base>

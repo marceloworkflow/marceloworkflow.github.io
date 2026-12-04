@@ -1,0 +1,32 @@
+{
+  "finalidades": [
+    { "id": "venda", "rotulo": "Venda", "selo": "À venda" },
+    { "id": "aluguel", "rotulo": "Aluguel", "selo": "Para alugar" },
+    { "id": "temporada", "rotulo": "Temporada", "selo": "Temporada" },
+    { "id": "lancamento", "rotulo": "Lançamento", "selo": "Lançamento" }
+  ],
+  "tipos": [
+    { "id": "casa", "rotulo": "Casa" },
+    { "id": "casa-condominio", "rotulo": "Casa em condomínio" },
+    { "id": "apartamento", "rotulo": "Apartamento" },
+    { "id": "cobertura", "rotulo": "Cobertura" },
+    { "id": "terreno", "rotulo": "Terreno" },
+    { "id": "chacara", "rotulo": "Chácara / Sítio" },
+    { "id": "comercial", "rotulo": "Sala / Loja comercial" },
+    { "id": "galpao", "rotulo": "Galpão" }
+  ],
+  "status": [
+    { "id": "disponivel", "rotulo": "Disponível" },
+    { "id": "reservado", "rotulo": "Reservado" },
+    { "id": "vendido", "rotulo": "Vendido / Alugado" },
+    { "id": "oculto", "rotulo": "Oculto (fora do site)" }
+  ],
+  "caracteristicas": [
+    "Piscina", "Área gourmet", "Churrasqueira", "Varanda", "Quintal", "Jardim",
+    "Mobiliado", "Semimobiliado", "Ar-condicionado", "Armários planejados",
+    "Suíte master", "Closet", "Escritório", "Lavanderia", "Dependência de empregada",
+    "Elevador", "Portaria 24h", "Condomínio fechado", "Academia", "Salão de festas",
+    "Playground", "Energia solar", "Poço artesiano", "Vista para o mar", "Vista para a serra",
+    "Aceita financiamento", "Aceita permuta", "Documentação em dia", "Pet friendly"
+  ]
+}
