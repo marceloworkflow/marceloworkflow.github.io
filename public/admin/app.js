@@ -46,6 +46,31 @@ function confirmar(texto, botao = 'Confirmar', perigo = false) {
   });
 }
 
+// Cobre a tela inteira enquanto um envio está em andamento: nenhum outro toque
+// (salvar, excluir, voltar, abrir outro imóvel) acontece até o GitHub responder.
+// Fica no <body>, então continua por cima mesmo se a rota mudar.
+let cortina = null;
+function ocupar(texto) {
+  if (!cortina) {
+    cortina = document.createElement('div');
+    cortina.className = 'cortina';
+    cortina.setAttribute('role', 'alertdialog');
+    cortina.setAttribute('aria-modal', 'true');
+    cortina.setAttribute('aria-live', 'polite');
+    cortina.innerHTML = '<div class="cortina-caixa"><div class="girando" aria-hidden="true"></div><p></p><small>Não feche esta tela.</small></div>';
+    document.body.appendChild(cortina);
+    addEventListener('beforeunload', segurarSaida);
+  }
+  $('p', cortina).textContent = texto;
+  document.activeElement?.blur?.();
+}
+function soltar() {
+  cortina?.remove();
+  cortina = null;
+  removeEventListener('beforeunload', segurarSaida);
+}
+function segurarSaida(e) { e.preventDefault(); e.returnValue = ''; }
+
 // ---------- estado ----------
 const estado = {
   repo: null,        // { owner, repo, branch }
@@ -289,13 +314,15 @@ function telaLista() {
     const item = estado.imoveis.find((i) => i.dados.id === b.dataset.id);
     const dados = { ...item.dados, status: b.dataset.acao, atualizado_em: new Date().toISOString() };
     b.disabled = true;
+    ocupar('Salvando…');
     try {
       const sha = await estado.cliente.commit(`Imóvel ${dados.codigo || dados.titulo}: ${rotulo(opcoes.status, dados.status)}`,
         [{ caminho: item.caminho, texto: JSON.stringify(dados, null, 2) + '\n' }], { [item.caminho]: item.sha });
       marcarPublicacao(sha, `${siteBase}imoveis/${dados.slug}/`);
       estado.carregado = false;
       await rotear();
-    } catch (err) { aviso(err.message, 'erro', 6000); b.disabled = false; }
+      soltar();
+    } catch (err) { soltar(); aviso(err.message, 'erro', 6000); b.disabled = false; }
   });
 }
 
@@ -581,12 +608,13 @@ async function telaForm(id, duplicar = false) {
     const btn = $('#salvar');
     btn.disabled = true;
     btn.textContent = 'Enviando…';
+    ocupar('Salvando o imóvel…');
     try {
       const sha = await estado.cliente.commit(
         `${editando ? 'Atualiza' : 'Novo'} imóvel: ${novo.titulo}`,
         arquivos,
         { [caminho]: editando ? item.sha : null },
-        (feito, total) => { btn.textContent = `Enviando fotos ${feito}/${total}…`; },
+        (feito, total) => { btn.textContent = `Enviando fotos ${feito}/${total}…`; ocupar(`Enviando fotos ${feito} de ${total}…`); },
       );
       encerrado = true;
       clearTimeout(timerRascunho);
@@ -596,7 +624,9 @@ async function telaForm(id, duplicar = false) {
       aviso('Salvo!');
       estado.carregado = false;
       location.hash = '#/';
+      soltar();
     } catch (err) {
+      soltar();
       aviso(err.message, 'erro', 8000);
       btn.disabled = false;
       btn.textContent = 'Salvar e publicar';
@@ -608,6 +638,7 @@ async function telaForm(id, duplicar = false) {
     if (!(await confirmar(`Excluir “${d.titulo}” do site? As fotos também serão apagadas. Se ele só foi vendido, prefira marcar como vendido.`, 'Excluir de vez', true))) return;
     const b = $('#excluir');
     b.disabled = true;
+    ocupar('Excluindo o imóvel…');
     try {
       const sha = await estado.cliente.commit(`Exclui imóvel: ${d.titulo}`,
         [{ caminho: item.caminho, apagar: true }, { pasta: `public/fotos/${d.id}`, apagar: true }], { [item.caminho]: item.sha });
@@ -618,7 +649,8 @@ async function telaForm(id, duplicar = false) {
       aviso('Imóvel excluído.');
       estado.carregado = false;
       location.hash = '#/';
-    } catch (err) { aviso(err.message, 'erro', 8000); b.disabled = false; }
+      soltar();
+    } catch (err) { soltar(); aviso(err.message, 'erro', 8000); b.disabled = false; }
   });
 }
 
@@ -680,13 +712,15 @@ function telaDados() {
     arquivos.push({ caminho: 'site.config.json', texto: JSON.stringify(dados, null, 2) + '\n' });
     const btn = $('#salvar');
     btn.disabled = true; btn.textContent = 'Enviando…';
+    ocupar('Salvando seus dados…');
     try {
       const sha = await estado.cliente.commit('Atualiza dados do corretor', arquivos, { 'site.config.json': estado.config?.sha ?? null });
       marcarPublicacao(sha, siteBase);
       aviso('Salvo!');
       estado.carregado = false;
       location.hash = '#/';
-    } catch (err) { aviso(err.message, 'erro', 8000); btn.disabled = false; btn.textContent = 'Salvar e publicar'; }
+      soltar();
+    } catch (err) { soltar(); aviso(err.message, 'erro', 8000); btn.disabled = false; btn.textContent = 'Salvar e publicar'; }
   });
 }
 

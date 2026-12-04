@@ -117,3 +117,11 @@ code { background: #ece7dd; padding: .1rem .3rem; border-radius: 4px; }
 .modal-caixa { background: #fff; border-radius: 16px; padding: 1.3rem; width: min(100%, 460px); margin-bottom: env(safe-area-inset-bottom); }
 .modal-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
 @media (min-width: 600px) { .modal { place-items: center; } }
+
+/* envio em andamento: bloqueia a tela inteira */
+.cortina { position: fixed; inset: 0; z-index: 90; background: rgba(246, 243, 238, .88); backdrop-filter: blur(2px); display: grid; place-items: center; padding: 1.5rem; touch-action: none; }
+.cortina-caixa { background: #fff; border-radius: 16px; box-shadow: 0 12px 36px rgba(0, 0, 0, .18); padding: 1.6rem 1.4rem; width: min(100%, 360px); text-align: center; }
+.cortina-caixa p { margin: .9rem 0 .3rem; font-weight: 600; font-size: 1.05rem; }
+.cortina-caixa small { color: #6b6b6b; }
+.girando { width: 42px; height: 42px; margin: 0 auto; border-radius: 50%; border: 4px solid #e4ddd2; border-top-color: var(--pri); animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
