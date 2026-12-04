@@ -1,0 +1,36 @@
+{
+  "id": "teste1-005",
+  "codigo": "005",
+  "slug": "teste1-005",
+  "titulo": "Teste1",
+  "finalidade": "venda",
+  "tipo": "casa",
+  "status": "vendido",
+  "destaque": true,
+  "preco": 999,
+  "condominio": 656,
+  "iptu": 461,
+  "cidade": "Cajá",
+  "bairro": "Teste",
+  "quartos": 3,
+  "suites": 2,
+  "banheiros": 3,
+  "vagas": 2,
+  "area_construida": 958,
+  "area_terreno": 155,
+  "caracteristicas": [
+    "Piscina",
+    "Jardim",
+    "Escritório",
+    "Condomínio fechado",
+    "Documentação em dia",
+    "Pet friendly"
+  ],
+  "descricao": "Teste",
+  "fotos": [
+    "9bn9q44us.webp"
+  ],
+  "video_url": "",
+  "criado_em": "2026-12-04T15:56:12.515Z",
+  "atualizado_em": "2026-12-04T15:56:12.515Z"
+}
