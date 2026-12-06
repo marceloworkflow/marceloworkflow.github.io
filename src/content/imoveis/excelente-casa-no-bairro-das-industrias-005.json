@@ -1,0 +1,36 @@
+{
+  "id": "excelente-casa-no-bairro-das-industrias-005",
+  "codigo": "005",
+  "slug": "excelente-casa-no-bairro-das-industrias-005",
+  "titulo": "Excelente casa no bairro das indústrias",
+  "finalidade": "venda",
+  "tipo": "casa",
+  "status": "disponivel",
+  "destaque": true,
+  "preco": 300000,
+  "condominio": null,
+  "iptu": null,
+  "cidade": "João Pessoa",
+  "bairro": "Bairro Das Indústrias",
+  "quartos": 4,
+  "suites": 2,
+  "banheiros": 3,
+  "vagas": 1,
+  "area_construida": 70,
+  "area_terreno": 30,
+  "caracteristicas": [
+    "Área gourmet",
+    "Churrasqueira",
+    "Varanda",
+    "Aceita financiamento",
+    "Documentação em dia",
+    "Pet friendly"
+  ],
+  "descricao": "",
+  "fotos": [
+    "mkpivyvqv.webp"
+  ],
+  "video_url": "",
+  "criado_em": "2026-12-06T13:10:47.215Z",
+  "atualizado_em": "2026-12-06T13:10:47.215Z"
+}
