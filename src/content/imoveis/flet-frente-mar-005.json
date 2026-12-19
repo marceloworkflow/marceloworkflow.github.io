@@ -16,7 +16,7 @@
   "suites": null,
   "banheiros": 1,
   "vagas": null,
-  "area_construida": null,
+  "area_construida": 24,
   "area_terreno": null,
   "caracteristicas": [
     "Piscina",
@@ -36,5 +36,5 @@
   ],
   "video_url": "",
   "criado_em": "2026-12-19T10:12:08.175Z",
-  "atualizado_em": "2026-12-19T10:19:38.170Z"
+  "atualizado_em": "2026-12-19T12:42:46.654Z"
 }
