@@ -1,0 +1,40 @@
+{
+  "id": "flet-frente-mar-005",
+  "codigo": "005",
+  "slug": "flet-frente-mar-005",
+  "titulo": "Flet frente Mar",
+  "finalidade": "venda",
+  "tipo": "apartamento",
+  "status": "disponivel",
+  "destaque": true,
+  "preco": 450000,
+  "condominio": null,
+  "iptu": null,
+  "cidade": "Cabedelo",
+  "bairro": "Intermares",
+  "quartos": 1,
+  "suites": null,
+  "banheiros": 1,
+  "vagas": null,
+  "area_construida": null,
+  "area_terreno": null,
+  "caracteristicas": [
+    "Piscina",
+    "Mobiliado",
+    "Ar-condicionado",
+    "Armários planejados",
+    "Vista para o mar",
+    "Documentação em dia"
+  ],
+  "descricao": "🌊 Viva a experiência de morar de frente para o mar em Intermares!\n\nImagine acordar todos os dias com uma vista deslumbrante do oceano, sentir a brisa do mar e desfrutar de uma das mais belas paisagens do litoral paraibano.\n\nEste lindo apartamento, mobiliado e localizado de frente para o mar, está em Intermares, um dos bairros mais valorizados de Cabedelo, ao lado do Bessa, em João Pessoa.\n\nA poucos passos da belíssima orla, você encontra uma combinação perfeita entre natureza, modernidade e qualidade de vida. Uma região que preserva sua beleza natural e oferece uma infraestrutura cada vez mais completa, com supermercados, farmácias, restaurantes, conveniências e diversos serviços nas proximidades.\n\nMais do que um imóvel, uma oportunidade de viver o privilégio de ter o mar como cenário todos os dias!\n\n🏖️ Intermares – Cabedelo/PB\n🌊 Frente para o mar\n🛋️ Totalmente mobiliado\n📍 Excelente localização e conveniência.\n\nSeu próximo endereço pode ter o mar como vizinho!",
+  "fotos": [
+    "7xuugm7de.webp",
+    "hzcbu78o9.webp",
+    "71t41v9u7.webp",
+    "ovymouazf.webp",
+    "97eafjc5b.webp"
+  ],
+  "video_url": "",
+  "criado_em": "2026-12-19T10:12:08.175Z",
+  "atualizado_em": "2026-12-19T10:12:08.175Z"
+}
